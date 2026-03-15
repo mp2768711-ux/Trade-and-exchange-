@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeHub - Buy, Sell & Exchange</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #f59e0b;
+            --bg: #f3f4f6;
+            --text: #1f2937;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        /* Navigation */
+        nav {
+            background-color: var(--white);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            margin-left: 20px;
+            font-weight: 500;
+        }
+
+        .btn-post {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .btn-post:hover {
+            background-color: var(--secondary);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(37, 99, 235, 0.8), rgba(30, 64, 175, 0.8)), url('https://source.unsplash.com/random/1600x900/?market');
+            background-size: cover;
+            color: var(--white);
+            text-align: center;
+            padding: 4rem 1rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-bar {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .search-bar input {
+            padding: 12px;
+            width: 300px;
+            border: none;
+            border-radius: 5px;
+        }
+
+        .search-bar button {
+            padding: 12px 25px;
+            background-color: var(--accent);
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Listings Grid */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .section-title {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img {
+            height: 180px;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+        
+        /* Placeholder for images */
+        .card-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .tag {
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .card-price {
+            font-weight: bold;
+            color: var(--text);
+            font-size: 1.2rem;
+        }
+
+        .card-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-buy {
+            flex: 1;
+            padding: 8px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-trade {
+            flex: 1;
+            padding: 8px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* Modal (Hidden by default) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 400px;
+        }
+        .modal input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .close-btn {
+            float: right;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo">TradeHub</div>
+        <div class="nav-links">
+            <a href="#">Categories</a>
+            <a href="#">My Account</a>
+            <a href="#" class="btn-post" onclick="openModal()">+ Post Item</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <h1>Buy, Sell, or Exchange</h1>
+        <p>The marketplace for everything.</p>
+        <div class="search-bar">
+            <input type="text" placeholder="Search for items...">
+            <button>Search</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <h2 class="section-title">Recent Listings</h2>
+        <div class="grid" id="listings-grid">
+            <!-- Items will be injected here by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Modal for Posting Item -->
+    <div class="modal" id="postModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2>Post a New Item</h2>
+            <form onsubmit="handlePost(event)">
+                <input type="text" id="newTitle" placeholder="Item Name" required>
+                <input type="number" id="newPrice" placeholder="Price (or 0 for Trade)" required>
+                <select id="newType" style="width: 100%; padding: 10px; margin: 10px 0;">
+                    <option value="Buy">For Sale</option>
+                    <option value="Trade">For Trade</option>
+                </select>
+                <button type="submit" class="btn-post" style="width: 100%;">Post Item</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+
+        // 1. Mock Data (Simulating a database)
+        const initialItems = [
+            { id: 1, title: "Vintage Camera", price: 150, type: "Buy", img: "https://source.unsplash.com/random/300x200/?camera" },
+            { id: 2, title: "Gaming Console", price: 0, type: "Trade", img: "https://source.unsplash.com/random/300x200/?console" },
+            { id: 3, title: "Office Chair", price: 45, type: "Buy", img: "https://source.unsplash.com/random/300x200/?chair" },
+            { id: 4, title: "Mountain Bike", price: 200, type: "Buy", img: "https://source.unsplash.com/random/300x200/?bicycle" },
+        ];
+
+        // 2. Function to render items to the screen
+        function renderItems(items) {
+            const grid = document.getElementById('listings-grid');
+            grid.innerHTML = ''; // Clear current grid
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                
+                // Determine button text based on type
+                const btnText = item.type === 'Trade' ? 'Propose Trade' : 'Buy Now';
+                const btnColor = item.type === 'Trade' ? 'var(--accent)' : 'var(--primary)';
+
+                card.innerHTML = `
+                    <div class="card-img">
+                        <img src="${item.img}" alt="${item.title}">
+                    </div>
+                    <div class="card-body">
+                        <span class="tag">${item.type}</span>
+                        <h3 class="card-title">${item.title}</h3>
+                        <div class="card-price">$${item.price}</div>
+                        <div class="card-actions">
+                            <button class="btn-buy" style="background-color: ${btnColor}" onclick="alert('Action: ${btnText}')">${btnText}</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // 3. Modal Logic
+        function openModal() {
+            document.getElementById('postModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('postModal').style.display = 'none';
+        }
+
+        // 4. Handle "Posting" a new item
+        function handlePost(e) {
+            e.preventDefault(); // Stop page refresh
+            
+            const title = document.getElementById('newTitle').value;
+            const price = document.getElementById('newPrice').value;
+            const type = document.getElementById('newType').value;
+
+            // Add to our mock data array
+            initialItems.unshift({
+                id: Date.now(),
+                title: title,
+                price: price,
+                type: type,
+                img: "https://source.unsplash.com/random/300x200/?box" // Random placeholder
+            });
+
+            // Re-render the grid
+            renderItems(initialItems);
+            
+            // Close modal and reset form
+            closeModal();
+            e.target.reset();
+            alert("Item Posted Successfully!");
+        }
+
+        // Initialize the page
+        renderItems(initialItems);
+
+    </script>
+</body>
+</html>
